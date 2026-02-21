@@ -26,7 +26,9 @@ import {
   AlertCircle,
   BarChart3,
   PieChart as PieChartIcon,
-  Medal
+  Medal,
+  Menu,
+  X
 } from "lucide-react";
 import { Team, ProblemStatement, Round, Parameter, Evaluation, Evaluator, User } from "./types";
 
@@ -37,6 +39,7 @@ export default function App() {
   const [loginError, setLoginError] = useState("");
 
   const [view, setView] = useState<"dashboard" | "evaluate" | "history" | "settings" | "analytics">("dashboard");
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [selectedRoundFilter, setSelectedRoundFilter] = useState<number | "all">("all");
   const [teams, setTeams] = useState<Team[]>([]);
   const [problemStatements, setProblemStatements] = useState<ProblemStatement[]>([]);
@@ -418,12 +421,84 @@ export default function App() {
         </button>
       </nav>
 
+      {/* Mobile Menu Drawer */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <>
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="fixed inset-0 bg-[#141414]/60 backdrop-blur-sm z-[60] md:hidden"
+            />
+            <motion.div 
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", damping: 25, stiffness: 200 }}
+              className="fixed top-0 left-0 bottom-0 w-[280px] bg-[#141414] z-[70] md:hidden p-8 flex flex-col gap-8 shadow-2xl"
+            >
+              <div className="flex justify-between items-center">
+                <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white">
+                  <Trophy className="w-5 h-5" />
+                </div>
+                <button onClick={() => setIsMobileMenuOpen(false)} className="text-white/50 hover:text-white">
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+
+              <div className="space-y-2">
+                <p className="text-[10px] font-mono uppercase text-white/30 tracking-widest mb-4">Navigation</p>
+                {[
+                  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+                  { id: "evaluate", label: "Evaluate", icon: ClipboardCheck },
+                  { id: "history", label: "History", icon: History },
+                  { id: "analytics", label: "Analytics", icon: Star },
+                  ...(user.role === "admin" ? [{ id: "settings", label: "Settings", icon: Plus }] : [])
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      setView(item.id as any);
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-4 p-4 rounded-xl transition-all ${view === item.id ? "bg-white text-[#141414]" : "text-white/50 hover:bg-white/5"}`}
+                  >
+                    <item.icon className="w-5 h-5" />
+                    <span className="font-bold text-sm">{item.label}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-auto pt-8 border-t border-white/10">
+                <button 
+                  onClick={handleLogout}
+                  className="w-full flex items-center gap-4 p-4 rounded-xl text-red-400 hover:bg-red-400/10 transition-all"
+                >
+                  <Users className="w-5 h-5" />
+                  <span className="font-bold text-sm">Logout</span>
+                </button>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
       {/* Main Content */}
       <main className="md:pl-20 min-h-screen pb-20 md:pb-0">
         <header className="p-4 md:p-8 border-b border-[#141414]/10 flex justify-between items-center bg-white/50 backdrop-blur-sm sticky top-0 z-40">
-          <div>
-            <h1 className="text-lg md:text-2xl font-bold tracking-tight uppercase italic font-serif">NM Hacks</h1>
-            <p className="text-[10px] md:text-sm opacity-50 uppercase tracking-widest font-mono">Judging Dashboard</p>
+          <div className="flex items-center gap-4">
+            <button 
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="md:hidden p-2 bg-[#141414] text-white rounded-lg shadow-lg"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <div>
+              <h1 className="text-lg md:text-2xl font-bold tracking-tight uppercase italic font-serif leading-tight">NM Hacks</h1>
+              <p className="text-[10px] md:text-sm opacity-50 uppercase tracking-widest font-mono">Judging Dashboard</p>
+            </div>
           </div>
           <div className="flex items-center gap-2 md:gap-4">
             <div className="text-right hidden sm:block">

@@ -43,7 +43,8 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS rounds (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
-    sequence INTEGER NOT NULL
+    sequence INTEGER NOT NULL,
+    is_active INTEGER DEFAULT 0
   );
 
   CREATE TABLE IF NOT EXISTS parameters (
@@ -333,6 +334,17 @@ async function startServer() {
     const { name, sequence } = req.body;
     const result = db.prepare("INSERT INTO rounds (name, sequence) VALUES (?, ?)").run(name, sequence);
     res.json({ id: result.lastInsertRowid });
+  });
+
+  app.post("/api/rounds/:id/toggle-active", (req, res) => {
+    const { id } = req.params;
+    const { is_active } = req.body;
+    
+    // If setting to active, we might want to deactivate others, 
+    // but the user said "active round button should be there" (plural/singular ambiguous)
+    // Let's allow multiple active rounds for flexibility, but usually only one is active.
+    db.prepare("UPDATE rounds SET is_active = ? WHERE id = ?").run(is_active ? 1 : 0, id);
+    res.json({ success: true });
   });
 
   app.get("/api/parameters", (req, res) => {

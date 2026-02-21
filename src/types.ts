@@ -28,6 +28,7 @@ export interface Round {
   id: number;
   name: string;
   sequence: number;
+  is_active?: number; // 0 or 1
 }
 
 export interface Parameter {
